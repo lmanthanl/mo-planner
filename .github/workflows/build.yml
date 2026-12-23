@@ -1,0 +1,45 @@
+name: Build Mo Planner APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unpack mo-planner.zip
+        run: |
+          if [ -f "mo-planner.zip" ]; then
+            unzip -o mo-planner.zip -d .
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Upload Mo Planner APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mo-Planner-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+          
